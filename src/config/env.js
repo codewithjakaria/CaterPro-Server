@@ -17,10 +17,26 @@ function getFrontendUrl(value) {
   }
 }
 
+function getMongoUri(value) {
+  const uri = value?.trim();
+  if (!uri || !/^mongodb(?:\+srv)?:\/\//.test(uri)) {
+    throw new Error('MONGODB_URI must start with mongodb:// or mongodb+srv://.');
+  }
+  return uri;
+}
+
+function getDatabaseName(value) {
+  const name = value?.trim();
+  if (!name) throw new Error('MONGODB_DB_NAME is required.');
+  return name;
+}
+
 export function getEnv() {
   return {
     port: getPort(process.env.PORT),
     nodeEnv: process.env.NODE_ENV ?? 'development',
     frontendUrl: getFrontendUrl(process.env.FRONTEND_URL),
+    mongoUri: getMongoUri(process.env.MONGODB_URI),
+    mongoDbName: getDatabaseName(process.env.MONGODB_DB_NAME),
   };
 }
