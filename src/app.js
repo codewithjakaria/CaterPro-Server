@@ -3,8 +3,9 @@ import express from 'express';
 import { errorHandlerMiddleware } from './middlewares/error-handler.middleware.js';
 import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
 import healthRouter from './routes/health.routes.js';
+import { createReadinessRouter } from './routes/readiness.routes.js';
 
-export function createApp(env) {
+export function createApp(env, database) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -22,6 +23,7 @@ export function createApp(env) {
 
   app.use(express.json({ limit: '1mb' }));
   app.use('/api/health', healthRouter);
+  app.use('/api/ready', createReadinessRouter(database));
 
   app.use(notFoundMiddleware);
   app.use(errorHandlerMiddleware);

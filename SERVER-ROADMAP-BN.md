@@ -5,11 +5,14 @@
 ## এখন পর্যন্ত করা কাজ
 
 - Express server চালু করা।
-- `GET /api/health` route যোগ করা।
+- `GET /api/health` দিয়ে server status দেখানো।
+- MongoDB connect ও ping সফল হলে server চালু করা।
+- `GET /api/ready` দিয়ে MongoDB readiness দেখা।
 - `.env` থেকে port ও frontend URL পড়া।
 - CORS, 404 এবং shared error middleware যোগ করা।
+- Collection names ও package/booking snapshot নিয়ম `README.md`-তে লেখা।
 
-এই কাজগুলো commit করা আছে। এখান থেকে পরের কাজ হলো MongoDB connection।
+ধাপ ১-এর MongoDB connection আগের ধাপে করা হয়েছে। এই ধাপ শেষ হলে পরের কাজ হবে BetterAuth setup।
 
 ## Server-এর কাজ কী
 

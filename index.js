@@ -4,8 +4,8 @@ import { getEnv } from './src/config/env.js';
 
 async function startServer() {
   const env = getEnv();
-  const { client } = await connectDatabase(env);
-  const app = createApp(env);
+  const { client, database } = await connectDatabase(env);
+  const app = createApp(env, database);
   const server = app.listen(env.port, () => {
     console.log(`CaterPro server is listening on port ${env.port}.`);
   });
