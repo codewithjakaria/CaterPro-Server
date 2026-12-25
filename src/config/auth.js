@@ -1,5 +1,6 @@
 import { mongodbAdapter } from '@better-auth/mongo-adapter';
 import { betterAuth } from 'better-auth';
+import { jwt } from 'better-auth/plugins';
 
 export function createAuth(database, env) {
   const socialProviders = {};
@@ -40,5 +41,14 @@ export function createAuth(database, env) {
         httpOnly: true,
       },
     },
+    plugins: [
+      jwt({
+        jwt: {
+          issuer: env.betterAuthUrl,
+          audience: 'caterpro-api',
+          expirationTime: '15m',
+        },
+      }),
+    ],
   });
 }

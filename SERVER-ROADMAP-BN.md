@@ -12,8 +12,9 @@
 - CORS, 404 এবং shared error middleware যোগ করা।
 - Collection names ও package/booking snapshot নিয়ম `README.md`-তে লেখা।
 - BetterAuth email/password setup, optional Google provider, এবং default customer role।
+- BetterAuth JWT, role middleware, এবং booking owner-check route যোগ করা।
 
-ধাপ ১ ও ২ শেষ। BetterAuth ব্যবহার করতে `.env`-এ secret দিন; Google sign-in চালাতে Google OAuth credentials-ও দিন। পরের কাজ হবে JWT ও role middleware।
+ধাপ ১ থেকে ৪-এর code যোগ করা হয়েছে। পরের কাজ হবে category module।
 
 ## Server-এর কাজ কী
 

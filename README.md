@@ -26,6 +26,26 @@ Set `BETTER_AUTH_SECRET` to a random value with at least 32 characters. For loca
 
 Copy `.env.example` to a local `.env` and put real values only in `.env`. Do not commit `.env` or paste its contents into chat.
 
+## Protected API requests
+
+After login, request a BetterAuth JWT with `GET /api/auth/token` while sending the BetterAuth session cookie. Send the returned token to protected server routes like this:
+
+```text
+Authorization: Bearer <token>
+```
+
+JWT tokens are checked by BetterAuth and expire after 15 minutes. The server reads the current role from the `user` collection for every protected request, so a role change takes effect without waiting for a token refresh.
+
+Current role-check routes:
+
+- `GET /api/customer/profile` — customer only
+- `GET /api/manager/profile` — manager only
+- `GET /api/admin/profile` — admin only
+- `GET /api/customer/bookings/:id` — customer can read only their own booking
+- `GET /api/manager/bookings/:id` — manager can read only their own booking
+
+Missing or invalid tokens return `401`; a signed-in user with the wrong role gets `403`. Missing or unowned booking IDs return `404` so one user cannot discover another user's records. BetterAuth also manages its internal `session`, `account`, `verification`, and JWT `jwks` collections.
+
 ## MongoDB collections
 
 Use the names below consistently in server modules. BetterAuth uses the `user` collection by default; keep that name unchanged.
