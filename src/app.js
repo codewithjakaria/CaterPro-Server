@@ -3,9 +3,10 @@ import express from 'express';
 import { errorHandlerMiddleware } from './middlewares/error-handler.middleware.js';
 import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
 import healthRouter from './routes/health.routes.js';
+import { mountAuthRoutes } from './routes/auth.routes.js';
 import { createReadinessRouter } from './routes/readiness.routes.js';
 
-export function createApp(env, database) {
+export function createApp(env, database, auth) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -21,6 +22,7 @@ export function createApp(env, database) {
     allowedHeaders: ['Content-Type', 'Authorization'],
   }));
 
+  mountAuthRoutes(app, auth);
   app.use(express.json({ limit: '1mb' }));
   app.use('/api/health', healthRouter);
   app.use('/api/ready', createReadinessRouter(database));

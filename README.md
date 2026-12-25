@@ -7,6 +7,25 @@ Express API for CaterPro. The server connects to MongoDB before it starts listen
 - `GET /api/health` reports whether the server process is running.
 - `GET /api/ready` pings MongoDB and returns `200` only while the database is reachable. It returns `503` when MongoDB cannot be reached.
 
+## Authentication setup
+
+BetterAuth is mounted at `/api/auth` and stores users in the `user` MongoDB collection.
+
+- Email/password: `/api/auth/sign-up/email` and `/api/auth/sign-in/email`
+- Google sign-in: `/api/auth/sign-in/social`
+- Session check: `/api/auth/get-session`
+- Sign out: `/api/auth/sign-out`
+
+New users receive the `customer` role. The `role` field is not accepted from signup input, so a new user cannot choose `manager` or `admin` during registration. Managers and admins must be assigned through the later Admin flow.
+
+Set `BETTER_AUTH_SECRET` to a random value with at least 32 characters. For local development, `BETTER_AUTH_URL` can be `http://localhost:5000`. In production, set it to the deployed API's HTTPS origin. Set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to enable Google sign-in; add this redirect URI to the Google OAuth client:
+
+```text
+<BETTER_AUTH_URL>/api/auth/callback/google
+```
+
+Copy `.env.example` to a local `.env` and put real values only in `.env`. Do not commit `.env` or paste its contents into chat.
+
 ## MongoDB collections
 
 Use the names below consistently in server modules. BetterAuth uses the `user` collection by default; keep that name unchanged.

@@ -32,11 +32,44 @@ function getDatabaseName(value) {
 }
 
 export function getEnv() {
+  const nodeEnv = process.env.NODE_ENV ?? 'development';
+  const port = getPort(process.env.PORT);
+  const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim();
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
+  if (!betterAuthSecret || betterAuthSecret.length < 32) {
+    throw new Error('BETTER_AUTH_SECRET must contain at least 32 characters.');
+  }
+  if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
+    throw new Error('Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or leave both empty.');
+  }
+
+  const defaultAuthUrl = nodeEnv === 'production' ? undefined : `http://localhost:${port}`;
+  const betterAuthUrl = process.env.BETTER_AUTH_URL?.trim() || defaultAuthUrl;
+  if (!betterAuthUrl) throw new Error('BETTER_AUTH_URL is required in production.');
+
+  let normalizedAuthUrl;
+  try {
+    const parsedUrl = new URL(betterAuthUrl);
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Invalid protocol');
+    if (nodeEnv === 'production' && parsedUrl.protocol !== 'https:') {
+      throw new Error('Production BetterAuth URL must use HTTPS.');
+    }
+    normalizedAuthUrl = parsedUrl.origin;
+  } catch {
+    throw new Error('BETTER_AUTH_URL must be a valid HTTP or HTTPS server URL.');
+  }
+
   return {
-    port: getPort(process.env.PORT),
-    nodeEnv: process.env.NODE_ENV ?? 'development',
+    port,
+    nodeEnv,
     frontendUrl: getFrontendUrl(process.env.FRONTEND_URL),
     mongoUri: getMongoUri(process.env.MONGODB_URI),
     mongoDbName: getDatabaseName(process.env.MONGODB_DB_NAME),
+    betterAuthSecret,
+    betterAuthUrl: normalizedAuthUrl,
+    googleClientId,
+    googleClientSecret,
   };
 }

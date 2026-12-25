@@ -11,8 +11,9 @@
 - `.env` থেকে port ও frontend URL পড়া।
 - CORS, 404 এবং shared error middleware যোগ করা।
 - Collection names ও package/booking snapshot নিয়ম `README.md`-তে লেখা।
+- BetterAuth email/password setup, optional Google provider, এবং default customer role।
 
-ধাপ ১-এর MongoDB connection আগের ধাপে করা হয়েছে। এই ধাপ শেষ হলে পরের কাজ হবে BetterAuth setup।
+ধাপ ১ ও ২ শেষ। BetterAuth ব্যবহার করতে `.env`-এ secret দিন; Google sign-in চালাতে Google OAuth credentials-ও দিন। পরের কাজ হবে JWT ও role middleware।
 
 ## Server-এর কাজ কী
 
