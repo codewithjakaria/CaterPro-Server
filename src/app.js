@@ -1,5 +1,7 @@
 import cors from 'cors';
 import express from 'express';
+import { errorHandlerMiddleware } from './middlewares/error-handler.middleware.js';
+import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
 import healthRouter from './routes/health.routes.js';
 
 export function createApp(env) {
@@ -21,11 +23,8 @@ export function createApp(env) {
   app.use(express.json({ limit: '1mb' }));
   app.use('/api/health', healthRouter);
 
-  app.use((req, res) => {
-    res.status(404).json({
-      message: `Route not found: ${req.method} ${req.originalUrl}`,
-    });
-  });
+  app.use(notFoundMiddleware);
+  app.use(errorHandlerMiddleware);
 
   return app;
 }
