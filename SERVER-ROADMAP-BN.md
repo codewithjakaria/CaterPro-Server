@@ -17,7 +17,10 @@
 - Manager package CRUD, embedded menu items, validation এবং archive behavior যোগ করা।
 - Public package search, category/price filter, sort, pagination এবং package detail-এর public business তথ্য যোগ করা।
 
-ধাপ ১ থেকে ৮-এর code যোগ করা হয়েছে। পরের কাজ হবে Manager booking ও event progress।
+- Customer booking create/list/detail/cancel route, price snapshot এবং server-side total হিসাব যোগ করা হয়েছে।
+- Manager-এর own booking list/detail, accept/reject এবং validated event-status transition যোগ করা হয়েছে।
+
+ধাপ ১ থেকে ৯-এর code যোগ করা হয়েছে। পরের কাজ হবে Payment integration।
 
 ## Server-এর কাজ কী
 

@@ -10,6 +10,7 @@ import { createAdminCategoryRouter, createPublicCategoryRouter } from './routes/
 import { createManagerPackageRouter } from './routes/package.routes.js';
 import { createPublicPackageRouter } from './routes/public-package.routes.js';
 import { createCustomerBookingRouter } from './routes/customer-booking.routes.js';
+import { createManagerBookingRouter } from './routes/manager-booking.routes.js';
 
 export function createApp(env, database, auth) {
   const app = express();
@@ -37,6 +38,7 @@ export function createApp(env, database, auth) {
   app.use('/api/customer/bookings', createCustomerBookingRouter(database, auth, env));
   app.use('/api/customer', createCustomerRouter(database, auth, env));
   app.use('/api/manager/packages', createManagerPackageRouter(database, auth, env));
+  app.use('/api/manager/bookings', createManagerBookingRouter(database, auth, env));
   app.use('/api/manager', createManagerRouter(database, auth, env));
   app.use('/api/admin', createAdminRouter(database, auth, env));
 

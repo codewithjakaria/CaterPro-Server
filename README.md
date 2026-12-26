@@ -41,7 +41,9 @@ Current role-check routes:
 - `GET /api/customer/profile` — customer only
 - `GET /api/manager/profile` — manager only
 - `GET /api/admin/profile` — admin only
+- `GET /api/customer/bookings` — customer can list only their own bookings
 - `GET /api/customer/bookings/:id` — customer can read only their own booking
+- `GET /api/manager/bookings` — manager can list only their own booking requests
 - `GET /api/manager/bookings/:id` — manager can read only their own booking
 
 Missing or invalid tokens return `401`; a signed-in user with the wrong role gets `403`. Missing or unowned booking IDs return `404` so one user cannot discover another user's records. BetterAuth also manages its internal `session`, `account`, `verification`, and JWT `jwks` collections.
@@ -107,6 +109,16 @@ Example request:
   "specialInstruction": "Please include vegetarian options."
 }
 ```
+
+## Manager booking workflow
+
+All routes require a Manager JWT. Every database read and status update is restricted to bookings whose `managerId` matches the signed-in Manager.
+
+- `GET /api/manager/bookings` lists the Manager's booking requests.
+- `GET /api/manager/bookings/:id` returns one of the Manager's bookings.
+- `PATCH /api/manager/bookings/:id/status` accepts a JSON body such as `{ "status": "confirmed" }`.
+
+Allowed transitions are `pending` to `confirmed` or `rejected`, `confirmed` to `preparation`, `preparation` to `in_progress`, and `in_progress` to `completed`. Other transitions return `409`. The status route changes only the booking `status`; Managers cannot change the price snapshot or payment status. When a booking is `completed` and remains `unpaid`, the Customer can be offered the payment option. Payment processing is added in the next step.
 
 ## MongoDB collections
 
