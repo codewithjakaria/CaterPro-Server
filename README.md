@@ -46,6 +46,17 @@ Current role-check routes:
 
 Missing or invalid tokens return `401`; a signed-in user with the wrong role gets `403`. Missing or unowned booking IDs return `404` so one user cannot discover another user's records. BetterAuth also manages its internal `session`, `account`, `verification`, and JWT `jwks` collections.
 
+## Catering categories
+
+- `GET /api/categories` returns active categories to visitors.
+- Admin-only `GET /api/admin/categories` returns all categories, including inactive ones.
+- Admin-only `POST /api/admin/categories` creates a category.
+- Admin-only `PUT /api/admin/categories/:id` updates its name, slug, description, image URL, and icon.
+- Admin-only `DELETE /api/admin/categories/:id` deactivates it; it does not delete package or booking history.
+- Admin-only `PATCH /api/admin/categories/:id/activate` reactivates it.
+
+Category slugs are generated from the name unless a slug is supplied. Duplicate slugs return `409`. Future package creation must select an active category.
+
 ## MongoDB collections
 
 Use the names below consistently in server modules. BetterAuth uses the `user` collection by default; keep that name unchanged.

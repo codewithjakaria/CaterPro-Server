@@ -13,8 +13,9 @@
 - Collection names ও package/booking snapshot নিয়ম `README.md`-তে লেখা।
 - BetterAuth email/password setup, optional Google provider, এবং default customer role।
 - BetterAuth JWT, role middleware, এবং booking owner-check route যোগ করা।
+- Public category list এবং Admin category CRUD/deactivation যোগ করা।
 
-ধাপ ১ থেকে ৪-এর code যোগ করা হয়েছে। পরের কাজ হবে category module।
+ধাপ ১ থেকে ৫-এর code যোগ করা হয়েছে। পরের কাজ হবে Manager package module।
 
 ## Server-এর কাজ কী
 

@@ -6,6 +6,7 @@ import healthRouter from './routes/health.routes.js';
 import { mountAuthRoutes } from './routes/auth.routes.js';
 import { createAdminRouter, createCustomerRouter, createManagerRouter } from './routes/private.routes.js';
 import { createReadinessRouter } from './routes/readiness.routes.js';
+import { createAdminCategoryRouter, createPublicCategoryRouter } from './routes/category.routes.js';
 
 export function createApp(env, database, auth) {
   const app = express();
@@ -27,6 +28,8 @@ export function createApp(env, database, auth) {
   app.use(express.json({ limit: '1mb' }));
   app.use('/api/health', healthRouter);
   app.use('/api/ready', createReadinessRouter(database));
+  app.use('/api/categories', createPublicCategoryRouter(database));
+  app.use('/api/admin/categories', createAdminCategoryRouter(database, auth, env));
   app.use('/api/customer', createCustomerRouter(database, auth, env));
   app.use('/api/manager', createManagerRouter(database, auth, env));
   app.use('/api/admin', createAdminRouter(database, auth, env));
