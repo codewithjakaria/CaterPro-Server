@@ -8,6 +8,8 @@ import { createAdminRouter, createCustomerRouter, createManagerRouter } from './
 import { createReadinessRouter } from './routes/readiness.routes.js';
 import { createAdminCategoryRouter, createPublicCategoryRouter } from './routes/category.routes.js';
 import { createManagerPackageRouter } from './routes/package.routes.js';
+import { createPublicPackageRouter } from './routes/public-package.routes.js';
+import { createCustomerBookingRouter } from './routes/customer-booking.routes.js';
 
 export function createApp(env, database, auth) {
   const app = express();
@@ -30,7 +32,9 @@ export function createApp(env, database, auth) {
   app.use('/api/health', healthRouter);
   app.use('/api/ready', createReadinessRouter(database));
   app.use('/api/categories', createPublicCategoryRouter(database));
+  app.use('/api/packages', createPublicPackageRouter(database));
   app.use('/api/admin/categories', createAdminCategoryRouter(database, auth, env));
+  app.use('/api/customer/bookings', createCustomerBookingRouter(database, auth, env));
   app.use('/api/customer', createCustomerRouter(database, auth, env));
   app.use('/api/manager/packages', createManagerPackageRouter(database, auth, env));
   app.use('/api/manager', createManagerRouter(database, auth, env));

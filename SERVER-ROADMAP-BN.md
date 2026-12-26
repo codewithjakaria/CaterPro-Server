@@ -15,8 +15,9 @@
 - BetterAuth JWT, role middleware, এবং booking owner-check route যোগ করা।
 - Public category list এবং Admin category CRUD/deactivation যোগ করা।
 - Manager package CRUD, embedded menu items, validation এবং archive behavior যোগ করা।
+- Public package search, category/price filter, sort, pagination এবং package detail-এর public business তথ্য যোগ করা।
 
-ধাপ ১ থেকে ৬-এর code যোগ করা হয়েছে। পরের কাজ হবে public package search/filter/sort/pagination।
+ধাপ ১ থেকে ৮-এর code যোগ করা হয়েছে। পরের কাজ হবে Manager booking ও event progress।
 
 ## Server-এর কাজ কী
 

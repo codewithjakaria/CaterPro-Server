@@ -57,6 +57,21 @@ Missing or invalid tokens return `401`; a signed-in user with the wrong role get
 
 Category slugs are generated from the name unless a slug is supplied. Duplicate slugs return `409`. Package create/update accepts only active categories.
 
+## Public packages
+
+- `GET /api/packages` returns published packages using MongoDB filters, sorting, and pagination.
+- Query parameters: `search` (name contains text), `category` (category ID, name, or slug), `minPrice`, `maxPrice`, `sort`, `page`, and `limit`.
+- `sort` accepts `newest` (default), `low-to-high`, or `high-to-low`. `price-asc` and `price-desc` are accepted aliases.
+- Page defaults to `1`; limit defaults to `10` and cannot exceed `50`. Invalid page, limit, price, or sort values return `400`.
+- The response includes `items` for the requested page and `pagination` with `page`, `limit`, `total`, and `totalPages`.
+- `GET /api/packages/:id` returns a published package and a public `business` object with available manager business details. Private manager account data is not included.
+
+Example:
+
+```text
+GET /api/packages?search=wedding&category=65aabbccddeeff0011223344&minPrice=500&maxPrice=2500&sort=low-to-high&page=1&limit=10
+```
+
 ## Manager packages
 
 All routes below require a valid Manager JWT. A Manager can only access packages whose `managerId` matches their own account.
@@ -68,6 +83,30 @@ All routes below require a valid Manager JWT. A Manager can only access packages
 - `DELETE /api/manager/packages/:id` sets its status to `archived`; it does not remove the document.
 
 Package create/update validates the name, description, image URL, positive per-person price, minimum guest count, and each menu item. It also checks that the selected category is active. The API calculates no booking totals here; those are calculated when a customer creates a booking.
+
+## Customer bookings
+
+All booking routes require a Customer JWT. Customer ownership is checked on every read and cancel request.
+
+- `POST /api/customer/bookings` creates a booking for a published package.
+- `GET /api/customer/bookings` lists only the signed-in customer's bookings.
+- `GET /api/customer/bookings/:id` returns only that customer's booking.
+- `PATCH /api/customer/bookings/:id/cancel` cancels only a `pending` booking.
+
+The request uses `packageId`, `eventType`, `eventDate` (`YYYY-MM-DD`), `location`, `guestCount`, and optional `specialInstruction`. Event dates must be valid and cannot be in the past. Guest count must meet the selected package's minimum. The server reads the package's current name and price from MongoDB, calculates `totalAmount`, and saves a fixed snapshot with `status: pending` and `paymentStatus: unpaid`. Client-supplied `pricePerPerson`, `totalAmount`, and `paymentStatus` are ignored. Cancelling changes the booking status to `cancelled` and preserves the price snapshot.
+
+Example request:
+
+```json
+{
+  "packageId": "65aabbccddeeff0011223344",
+  "eventType": "Wedding",
+  "eventDate": "2027-06-20",
+  "location": "Dhaka Convention Hall",
+  "guestCount": 100,
+  "specialInstruction": "Please include vegetarian options."
+}
+```
 
 ## MongoDB collections
 

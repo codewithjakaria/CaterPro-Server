@@ -12,12 +12,6 @@ export function createCustomerRouter(database, auth, env) {
     res.json({ user: req.user });
   });
 
-  router.get(
-    '/bookings/:id',
-    requireDocumentOwner(database, COLLECTIONS.bookings, 'customerId'),
-    (req, res) => res.json({ booking: req.resource }),
-  );
-
   return router;
 }
 
