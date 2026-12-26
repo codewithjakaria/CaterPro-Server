@@ -55,7 +55,19 @@ Missing or invalid tokens return `401`; a signed-in user with the wrong role get
 - Admin-only `DELETE /api/admin/categories/:id` deactivates it; it does not delete package or booking history.
 - Admin-only `PATCH /api/admin/categories/:id/activate` reactivates it.
 
-Category slugs are generated from the name unless a slug is supplied. Duplicate slugs return `409`. Future package creation must select an active category.
+Category slugs are generated from the name unless a slug is supplied. Duplicate slugs return `409`. Package create/update accepts only active categories.
+
+## Manager packages
+
+All routes below require a valid Manager JWT. A Manager can only access packages whose `managerId` matches their own account.
+
+- `GET /api/manager/packages` lists the Manager's packages.
+- `POST /api/manager/packages` creates a package with its menu items embedded in the same document.
+- `GET /api/manager/packages/:id` gets one of the Manager's packages.
+- `PUT /api/manager/packages/:id` updates one of the Manager's active packages.
+- `DELETE /api/manager/packages/:id` sets its status to `archived`; it does not remove the document.
+
+Package create/update validates the name, description, image URL, positive per-person price, minimum guest count, and each menu item. It also checks that the selected category is active. The API calculates no booking totals here; those are calculated when a customer creates a booking.
 
 ## MongoDB collections
 

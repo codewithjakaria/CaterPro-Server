@@ -14,8 +14,9 @@
 - BetterAuth email/password setup, optional Google provider, এবং default customer role।
 - BetterAuth JWT, role middleware, এবং booking owner-check route যোগ করা।
 - Public category list এবং Admin category CRUD/deactivation যোগ করা।
+- Manager package CRUD, embedded menu items, validation এবং archive behavior যোগ করা।
 
-ধাপ ১ থেকে ৫-এর code যোগ করা হয়েছে। পরের কাজ হবে Manager package module।
+ধাপ ১ থেকে ৬-এর code যোগ করা হয়েছে। পরের কাজ হবে public package search/filter/sort/pagination।
 
 ## Server-এর কাজ কী
 
