@@ -120,6 +120,26 @@ All routes require a Manager JWT. Every database read and status update is restr
 
 Allowed transitions are `pending` to `confirmed` or `rejected`, `confirmed` to `preparation`, `preparation` to `in_progress`, and `in_progress` to `completed`. Other transitions return `409`. The status route changes only the booking `status`; Managers cannot change the price snapshot or payment status. When a booking is `completed` and remains `unpaid`, the Customer can be offered the payment option. Payment processing is added in the next step.
 
+## SSLCommerz payments
+
+The server uses SSLCommerz Hosted Checkout. Keep `SSLCOMMERZ_IS_LIVE=false` for sandbox testing. Add `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD` to the private `.env` file or deployment environment; never commit the real values. The server can start without them, but payment session requests return `503` until both are configured.
+
+In production, `BETTER_AUTH_URL` must be the public HTTPS URL of this server. Register this IPN URL in the SSLCommerz merchant dashboard:
+
+```text
+<BETTER_AUTH_URL>/api/payments/sslcommerz/ipn
+```
+
+- `POST /api/customer/payments/bookings/:bookingId/session` requires a Customer JWT. It accepts an optional `phone` field when the account has no phone number and returns `payment.gatewayPageURL` for the hosted checkout.
+- `GET /api/customer/payments` lists only the Customer's transactions.
+- `GET /api/manager/payments` lists only the Manager's transactions.
+- `GET /api/admin/payments` lists all transactions and requires an Admin JWT.
+- SSLCommerz posts to `/api/payments/sslcommerz/success`, `/fail`, `/cancel`, and `/ipn`. These public callbacks do not trust their posted status. The server queries SSLCommerz, validates successful payments with its Order Validation API, and checks transaction ID, amount, and currency before setting a transaction to `paid`.
+
+Payment can start only for a `completed` booking whose `paymentStatus` is `unpaid`. The amount comes from the booking snapshot, not from the request. A booking is reserved while one payment attempt is pending, transaction IDs have a unique MongoDB index, and only one `paid` transaction can exist per booking. Duplicate callbacks are safe to repeat. Failed or cancelled provider transactions become `failed` and release the booking for another attempt. Risk-marked or mismatched provider results stay `pending` for review instead of being marked paid. Transaction statuses are `pending`, `paid`, `failed`, and `refunded`; a refund action is not part of this step.
+
+SSLCommerz currently documents the v4 hosted session API and requires server-side transaction validation before confirming payment. Its BDT checkout amount range is 10 to 500000 BDT. See the [official v4 integration guide](https://developer.sslcommerz.com/doc/v4/) and [Order Validation API](https://developer.sslcommerz.com/doc/v4/order-validation.html).
+
 ## MongoDB collections
 
 Use the names below consistently in server modules. BetterAuth uses the `user` collection by default; keep that name unchanged.

@@ -37,12 +37,16 @@ export function getEnv() {
   const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim();
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  const sslcommerzIsLiveValue = (process.env.SSLCOMMERZ_IS_LIVE ?? 'false').trim().toLowerCase();
 
   if (!betterAuthSecret || betterAuthSecret.length < 32) {
     throw new Error('BETTER_AUTH_SECRET must contain at least 32 characters.');
   }
   if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
     throw new Error('Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or leave both empty.');
+  }
+  if (!['true', 'false'].includes(sslcommerzIsLiveValue)) {
+    throw new Error('SSLCOMMERZ_IS_LIVE must be true or false.');
   }
 
   const defaultAuthUrl = nodeEnv === 'production' ? undefined : `http://localhost:${port}`;
@@ -71,5 +75,8 @@ export function getEnv() {
     betterAuthUrl: normalizedAuthUrl,
     googleClientId,
     googleClientSecret,
+    sslcommerzStoreId: process.env.SSLCOMMERZ_STORE_ID?.trim() || '',
+    sslcommerzStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD?.trim() || '',
+    sslcommerzIsLive: sslcommerzIsLiveValue === 'true',
   };
 }

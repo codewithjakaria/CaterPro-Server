@@ -20,7 +20,9 @@
 - Customer booking create/list/detail/cancel route, price snapshot এবং server-side total হিসাব যোগ করা হয়েছে।
 - Manager-এর own booking list/detail, accept/reject এবং validated event-status transition যোগ করা হয়েছে।
 
-ধাপ ১ থেকে ৯-এর code যোগ করা হয়েছে। পরের কাজ হবে Payment integration।
+- SSLCommerz sandbox session, verified callback, transaction history এবং duplicate payment guard যোগ করা হয়েছে।
+
+ধাপ ১ থেকে ১০-এর code যোগ করা হয়েছে। পরের কাজ হবে Profile ও Admin management।
 
 ## Server-এর কাজ কী
 
