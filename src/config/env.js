@@ -78,5 +78,7 @@ export function getEnv() {
     sslcommerzStoreId: process.env.SSLCOMMERZ_STORE_ID?.trim() || '',
     sslcommerzStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD?.trim() || '',
     sslcommerzIsLive: sslcommerzIsLiveValue === 'true',
+    geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
+    geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
   };
 }

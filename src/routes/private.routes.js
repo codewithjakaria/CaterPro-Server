@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createRecommendations } from '../controllers/assistant.controller.js';
 import {
   showAdminDashboard,
   showCustomerDashboard,
@@ -15,6 +16,7 @@ export function createCustomerRouter(database, auth, env) {
     res.json({ user: req.user });
   });
   router.get('/dashboard', showCustomerDashboard(database));
+  router.post('/assistant/recommendations', createRecommendations(database, env));
 
   return router;
 }
