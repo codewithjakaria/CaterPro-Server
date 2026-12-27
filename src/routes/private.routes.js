@@ -1,4 +1,9 @@
 import { Router } from 'express';
+import {
+  showAdminDashboard,
+  showCustomerDashboard,
+  showManagerDashboard,
+} from '../controllers/dashboard.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
 import { requireRole } from '../middlewares/role.middleware.js';
 
@@ -9,6 +14,7 @@ export function createCustomerRouter(database, auth, env) {
   router.get('/profile', (req, res) => {
     res.json({ user: req.user });
   });
+  router.get('/dashboard', showCustomerDashboard(database));
 
   return router;
 }
@@ -21,6 +27,8 @@ export function createManagerRouter(database, auth, env) {
     res.json({ user: req.user });
   });
 
+  router.get('/dashboard', showManagerDashboard(database));
+
   return router;
 }
 
@@ -28,5 +36,6 @@ export function createAdminRouter(database, auth, env) {
   const router = Router();
   router.use(requireAuth(auth, database, env), requireRole('admin'));
   router.get('/profile', (req, res) => res.json({ user: req.user }));
+  router.get('/dashboard', showAdminDashboard(database));
   return router;
 }
