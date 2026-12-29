@@ -92,12 +92,30 @@ function emptyPackageList(res, page, limit) {
   });
 }
 
+// Add public kitchen names to cards without fetching a user for every package.
+async function addBusinessNames(database, items) {
+  const managerIds = [...new Set(items.map((item) => item.managerId).filter(
+    (id) => typeof id === 'string' && /^[a-f\d]{24}$/i.test(id),
+  ))];
+  const managers = managerIds.length ? await database.collection(COLLECTIONS.users)
+    .find({ _id: { $in: managerIds.map((id) => new ObjectId(id)) } }, { projection: { name: 1, businessName: 1 } })
+    .toArray() : [];
+  const businessNames = new Map(managers.map((manager) => [
+    manager._id.toString(), manager.businessName || manager.name,
+  ]));
+  return items.map((item) => ({
+    ...item,
+    businessName: businessNames.get(item.managerId) || null,
+  }));
+}
+
 export function listPublicPackages(database) {
   return async function getPackages(req, res) {
     const search = readTextQuery(req.query.search, 'Search', 120);
     const category = readTextQuery(req.query.category, 'Category', 100);
     const minPrice = readPrice(req.query.minPrice, 'Minimum price');
     const maxPrice = readPrice(req.query.maxPrice, 'Maximum price');
+    const guests = readPositiveInteger(req.query.guests, 'Guests', null, 100_000);
     const page = readPositiveInteger(req.query.page, 'Page', 1, 1_000_000);
     const limit = readPositiveInteger(req.query.limit, 'Limit', 10, MAX_LIMIT);
     const sort = readSort(req.query.sort);
@@ -109,8 +127,18 @@ export function listPublicPackages(database) {
     const filter = { status: 'published' };
 
     if (search) {
-      filter.name = { $regex: escapeRegularExpression(search), $options: 'i' };
+      const expression = { $regex: escapeRegularExpression(search), $options: 'i' };
+      const businesses = await database.collection(COLLECTIONS.users)
+        .find({ $or: [{ businessName: expression }, { name: expression }] }, { projection: { _id: 1 } })
+        .toArray();
+      filter.$or = [
+        { name: expression },
+        { 'menuItems.name': expression },
+        { managerId: { $in: businesses.map((business) => business._id.toString()) } },
+      ];
     }
+
+    if (guests !== null) filter.minimumGuests = { $lte: guests };
 
     if (category) {
       if (/^[a-f\d]{24}$/i.test(category)) {
@@ -142,8 +170,10 @@ export function listPublicPackages(database) {
       packagesCollection.countDocuments(filter),
     ]);
 
+    const packages = await addBusinessNames(database, items);
+
     res.status(200).json({
-      items,
+      items: packages,
       pagination: {
         page,
         limit,
@@ -197,5 +227,25 @@ export function getPublicPackage(database) {
     }
 
     res.status(200).json({ package: packageItem, business });
+  };
+}
+
+// The homepage highlights the six newest published packages in active categories.
+export function listFeaturedPackages(database) {
+  return async function getFeaturedPackages(_req, res) {
+    const categories = await database.collection(COLLECTIONS.categories)
+      .find({ active: true }, { projection: { _id: 1 } })
+      .toArray();
+    const categoryIds = categories.map((category) => category._id);
+
+    if (!categoryIds.length) return res.status(200).json({ items: [] });
+
+    const items = await database.collection(COLLECTIONS.packages)
+      .find({ status: 'published', categoryId: { $in: categoryIds } })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(6)
+      .toArray();
+
+    return res.status(200).json({ items: await addBusinessNames(database, items) });
   };
 }

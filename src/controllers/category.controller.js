@@ -75,7 +75,30 @@ function isDuplicateKeyError(error) {
 }
 
 export function listPublicCategories(database) {
-  return async function getActiveCategories(_req, res) {
+  return async function getActiveCategories(req, res) {
+    if (req.query.sort === 'popular' || req.query.counts === 'true') {
+      // Rank active categories by their number of published packages.
+      const categories = await database.collection(COLLECTIONS.categories).aggregate([
+        { $match: { active: true } },
+        {
+          $lookup: {
+            from: COLLECTIONS.packages,
+            let: { categoryId: '$_id' },
+            pipeline: [
+              { $match: { status: 'published', $expr: { $eq: ['$categoryId', '$$categoryId'] } } },
+              { $count: 'count' },
+            ],
+            as: 'packageTotals',
+          },
+        },
+        { $set: { packageCount: { $ifNull: [{ $first: '$packageTotals.count' }, 0] } } },
+        { $project: { packageTotals: 0 } },
+        { $sort: req.query.sort === 'popular' ? { packageCount: -1, name: 1 } : { name: 1 } },
+        ...(req.query.sort === 'popular' ? [{ $limit: 5 }] : []),
+      ]).toArray();
+      return res.status(200).json({ items: categories });
+    }
+
     const categories = await database.collection(COLLECTIONS.categories)
       .find({ active: true })
       .sort({ name: 1 })

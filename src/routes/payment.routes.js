@@ -39,13 +39,10 @@ export function createAdminPaymentRouter(database, auth, env) {
 
 export function createSslCommerzCallbackRouter(database, env) {
   const router = Router();
-  const successCallback = handleSslCommerzSuccess(database, env);
-  const failureCallback = handleSslCommerzFailure(database, env);
-
-  router.post('/sslcommerz/success', successCallback);
-  router.post('/sslcommerz/ipn', successCallback);
-  router.post('/sslcommerz/fail', failureCallback);
-  router.post('/sslcommerz/cancel', failureCallback);
+  router.post('/sslcommerz/success', handleSslCommerzSuccess(database, env, true));
+  router.post('/sslcommerz/ipn', handleSslCommerzSuccess(database, env));
+  router.post('/sslcommerz/fail', handleSslCommerzFailure(database, env, true));
+  router.post('/sslcommerz/cancel', handleSslCommerzFailure(database, env, true));
 
   return router;
 }

@@ -1,40 +1,66 @@
 import { ObjectId } from 'mongodb';
+import { fromNodeHeaders } from 'better-auth/node';
 import { COLLECTIONS } from '../config/collections.js';
 
 export function requireAuth(auth, database, env) {
   return async function checkAuthentication(req, res, next) {
-    const authorization = req.get('authorization') ?? '';
-    const match = authorization.match(/^Bearer\s+(.+)$/i);
+    let userId = null;
 
-    if (!match) {
-      return res.status(401).json({ message: 'A Bearer token is required.' });
-    }
-
-    let payload;
+    // 1. BetterAuth cookie session দিয়ে চেক (Google OAuth ও ব্রাউজার সেশনের জন্য)
     try {
-      const result = await auth.api.verifyJWT({
-        body: {
-          token: match[1],
-          issuer: env.betterAuthUrl,
-        },
+      const sessionResult = await auth.api.getSession({
+        headers: fromNodeHeaders(req.headers),
       });
-      payload = result.payload;
+      userId = sessionResult?.user?.id ?? null;
     } catch {
-      return res.status(401).json({ message: 'The token is invalid or expired.' });
+      userId = null;
     }
 
-    if (!payload?.sub) {
-      return res.status(401).json({ message: 'The token is invalid or expired.' });
+    // 2. Cookie session না পেলে Bearer JWT fallback
+    if (!userId) {
+      const authorization = req.get('authorization') ?? '';
+      const match = authorization.match(/^Bearer\s+(.+)$/i);
+
+      if (!match) {
+        return res.status(401).json({ message: 'A Bearer token is required.' });
+      }
+
+      try {
+        const result = await auth.api.verifyJWT({
+          body: {
+            token: match[1],
+            issuer: env.betterAuthUrl,
+          },
+        });
+        userId = result?.payload?.sub ?? null;
+      } catch {
+        return res
+          .status(401)
+          .json({ message: 'The token is invalid or expired.' });
+      }
     }
 
-    if (!ObjectId.isValid(payload.sub)) {
-      return res.status(401).json({ message: 'The token contains an invalid user ID.' });
+    if (!userId || !ObjectId.isValid(userId)) {
+      return res
+        .status(401)
+        .json({ message: 'The token contains an invalid user ID.' });
     }
 
-    const user = await database.collection(COLLECTIONS.users).findOne(
-      { _id: new ObjectId(payload.sub) },
-      { projection: { _id: 1, name: 1, email: 1, image: 1, role: 1, isActive: 1 } },
-    );
+    const user = await database
+      .collection(COLLECTIONS.users)
+      .findOne(
+        { _id: new ObjectId(userId) },
+        {
+          projection: {
+            _id: 1,
+            name: 1,
+            email: 1,
+            image: 1,
+            role: 1,
+            isActive: 1,
+          },
+        },
+      );
 
     if (!user || user.isActive === false) {
       return res.status(401).json({ message: 'This account is unavailable.' });

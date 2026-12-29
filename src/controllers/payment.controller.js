@@ -402,16 +402,24 @@ async function verifyFailureCallback(database, env, body) {
   return { transactionId, status: PAYMENT_STATUS.pending };
 }
 
-export function handleSslCommerzSuccess(database, env) {
+function redirectPaymentReturn(res, env, payment) {
+  const url = new URL('/dashboard/customer/payment-return', env.frontendUrl);
+  if (payment.transactionId) url.searchParams.set('transactionId', payment.transactionId);
+  return res.redirect(303, url.toString());
+}
+
+export function handleSslCommerzSuccess(database, env, browserReturn = false) {
   return async function acceptSuccessfulCallback(req, res) {
     const payment = await verifySuccessfulCallback(database, env, req.body);
+    if (browserReturn) return redirectPaymentReturn(res, env, payment);
     res.status(payment.reviewRequired ? 202 : 200).json({ payment });
   };
 }
 
-export function handleSslCommerzFailure(database, env) {
+export function handleSslCommerzFailure(database, env, browserReturn = false) {
   return async function acceptFailureCallback(req, res) {
     const payment = await verifyFailureCallback(database, env, req.body);
+    if (browserReturn) return redirectPaymentReturn(res, env, payment);
     res.status(payment.status === PAYMENT_STATUS.pending ? 202 : 200).json({ payment });
   };
 }

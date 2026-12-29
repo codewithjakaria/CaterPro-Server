@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { createRecommendations } from '../controllers/assistant.controller.js';
+import { listAdminBookings, listAdminPackages, listAdminPeople, setPackageVisibility } from '../controllers/admin-catalog.controller.js';
 import {
   showAdminDashboard,
   showCustomerDashboard,
@@ -39,5 +40,9 @@ export function createAdminRouter(database, auth, env) {
   router.use(requireAuth(auth, database, env), requireRole('admin'));
   router.get('/profile', (req, res) => res.json({ user: req.user }));
   router.get('/dashboard', showAdminDashboard(database));
+  router.get('/people', listAdminPeople(database));
+  router.get('/packages', listAdminPackages(database));
+  router.patch('/packages/:id/visibility', setPackageVisibility(database));
+  router.get('/bookings', listAdminBookings(database));
   return router;
 }
