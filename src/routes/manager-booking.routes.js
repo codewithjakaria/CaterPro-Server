@@ -15,6 +15,7 @@ export function createManagerBookingRouter(database, auth, env) {
 
   router.get('/', listManagerBookings(database));
   router.get('/:id', getManagerBooking(database));
+  router.patch('/:id', updateManagerBookingStatus(database));
   router.patch('/:id/status', updateManagerBookingStatus(database));
 
   return router;

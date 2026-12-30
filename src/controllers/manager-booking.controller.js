@@ -29,12 +29,54 @@ function readBookingId(value) {
   return new ObjectId(value);
 }
 
+function safePaymentSummary(tx) {
+  return {
+    _id: tx._id,
+    transactionId: tx.transactionId,
+    provider: tx.provider,
+    amount: tx.amount,
+    currency: tx.currency,
+    status: tx.status,
+    validationId: tx.validationId ?? null,
+    bankTransactionId: tx.bankTransactionId ?? null,
+    paidAt: tx.paidAt ?? null,
+    createdAt: tx.createdAt,
+    updatedAt: tx.updatedAt,
+  };
+}
+
 export function listManagerBookings(database) {
   return async function getMyBookings(req, res) {
-    const items = await database.collection(COLLECTIONS.bookings)
+    const bookings = await database
+      .collection(COLLECTIONS.bookings)
       .find({ managerId: req.user.id })
       .sort({ createdAt: -1 })
       .toArray();
+
+    const bookingIds = bookings.map(b => b._id);
+    const transactions = bookingIds.length
+      ? await database
+          .collection(COLLECTIONS.transactions)
+          .find(
+            { bookingId: { $in: bookingIds }, managerId: req.user.id },
+            { projection: { gatewayPageURL: 0, sessionKey: 0 } },
+          )
+          .sort({ createdAt: -1 })
+          .toArray()
+      : [];
+
+    const latestByBookingId = new Map();
+    for (const tx of transactions) {
+      const key = String(tx.bookingId);
+      if (!latestByBookingId.has(key)) {
+        latestByBookingId.set(key, safePaymentSummary(tx));
+      }
+    }
+
+    const items = bookings.map(booking => ({
+      ...booking,
+      payment: latestByBookingId.get(String(booking._id)) ?? null,
+    }));
 
     res.status(200).json({ items });
   };
@@ -49,7 +91,23 @@ export function getManagerBooking(database) {
     });
 
     if (!booking) throw createHttpError(404, 'Booking not found.');
-    res.status(200).json({ booking });
+
+    const transactions = await database
+      .collection(COLLECTIONS.transactions)
+      .find(
+        { bookingId: booking._id, managerId: req.user.id },
+        { projection: { gatewayPageURL: 0, sessionKey: 0 } },
+      )
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    const payments = transactions.map(safePaymentSummary);
+
+    res.status(200).json({
+      booking,
+      payment: payments[0] ?? null,
+      payments,
+    });
   };
 }
 
@@ -85,7 +143,10 @@ export function updateManagerBookingStatus(database) {
     );
 
     if (result.matchedCount === 0) {
-      throw createHttpError(409, 'Booking status changed. Refresh and try again.');
+      throw createHttpError(
+        409,
+        'Booking status changed. Refresh and try again.',
+      );
     }
 
     const booking = await bookings.findOne(ownerFilter);
