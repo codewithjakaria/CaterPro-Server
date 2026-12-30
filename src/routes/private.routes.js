@@ -1,6 +1,14 @@
 import { Router } from 'express';
-import { createRecommendations } from '../controllers/assistant.controller.js';
-import { listAdminBookings, listAdminPackages, listAdminPeople, setPackageVisibility } from '../controllers/admin-catalog.controller.js';
+import {
+  createChat,
+  createRecommendations,
+} from '../controllers/assistant.controller.js';
+import {
+  listAdminBookings,
+  listAdminPackages,
+  listAdminPeople,
+  setPackageVisibility,
+} from '../controllers/admin-catalog.controller.js';
 import {
   showAdminDashboard,
   showCustomerDashboard,
@@ -17,7 +25,11 @@ export function createCustomerRouter(database, auth, env) {
     res.json({ user: req.user });
   });
   router.get('/dashboard', showCustomerDashboard(database));
-  router.post('/assistant/recommendations', createRecommendations(database, env));
+  router.post(
+    '/assistant/recommendations',
+    createRecommendations(database, env),
+  );
+  router.post('/assistant/chat', createChat(database, env));
 
   return router;
 }
