@@ -2,23 +2,47 @@ import { mongodbAdapter } from '@better-auth/mongo-adapter';
 import { betterAuth } from 'better-auth';
 import { jwt } from 'better-auth/plugins';
 
+function trimTrailingSlash(url = '') {
+  return url.replace(/\/+$/, '');
+}
+
 export function createAuth(database, env) {
+  const baseURL = trimTrailingSlash(env.betterAuthUrl);
+  const frontendURL = trimTrailingSlash(env.frontendUrl);
+  const isHttpsBackend = baseURL.startsWith('https://');
+  const isProd = env.nodeEnv === 'production' && isHttpsBackend;
+
+  const trustedOrigins = Array.from(
+    new Set(
+      [
+        frontendURL,
+        'http://localhost:3000',
+        ...(env.extraTrustedOrigins ? env.extraTrustedOrigins.split(',') : []),
+      ]
+        .map(u => trimTrailingSlash(u.trim()))
+        .filter(Boolean),
+    ),
+  );
+
   const socialProviders = {};
 
   if (env.googleClientId && env.googleClientSecret) {
     socialProviders.google = {
       clientId: env.googleClientId,
       clientSecret: env.googleClientSecret,
+      redirectURI: `${baseURL}/api/auth/callback/google`,
     };
   } else {
-    console.warn('Google sign-in is disabled. Set both Google OAuth variables to enable it.');
+    console.warn(
+      'Google sign-in is disabled. Set both Google OAuth variables to enable it.',
+    );
   }
 
   return betterAuth({
     appName: 'CaterPro',
-    baseURL: env.betterAuthUrl,
+    baseURL,
     secret: env.betterAuthSecret,
-    trustedOrigins: [env.frontendUrl],
+    trustedOrigins,
     database: mongodbAdapter(database),
     emailAndPassword: {
       enabled: true,
@@ -36,15 +60,15 @@ export function createAuth(database, env) {
     },
     advanced: {
       defaultCookieAttributes: {
-        sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
-        secure: env.nodeEnv === 'production',
+        sameSite: isProd ? 'none' : 'lax',
+        secure: isProd,
         httpOnly: true,
       },
     },
     plugins: [
       jwt({
         jwt: {
-          issuer: env.betterAuthUrl,
+          issuer: baseURL,
           audience: 'caterpro-api',
           expirationTime: '15m',
         },
