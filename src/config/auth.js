@@ -7,15 +7,19 @@ function trimTrailingSlash(url = '') {
 }
 
 export function createAuth(database, env) {
-  const baseURL = trimTrailingSlash(env.betterAuthUrl);
   const frontendURL = trimTrailingSlash(env.frontendUrl);
-  const isHttpsBackend = baseURL.startsWith('https://');
-  const isProd = env.nodeEnv === 'production' && isHttpsBackend;
+  const rawBaseURL = trimTrailingSlash(env.betterAuthUrl);
+  const baseURL =
+    env.nodeEnv === 'production' && frontendURL ? frontendURL : rawBaseURL;
+
+  const isHttps = baseURL.startsWith('https://');
+  const isProd = env.nodeEnv === 'production' && isHttps;
 
   const trustedOrigins = Array.from(
     new Set(
       [
         frontendURL,
+        rawBaseURL,
         'http://localhost:3000',
         ...(env.extraTrustedOrigins ? env.extraTrustedOrigins.split(',') : []),
       ]
@@ -60,7 +64,7 @@ export function createAuth(database, env) {
     },
     advanced: {
       defaultCookieAttributes: {
-        sameSite: isProd ? 'none' : 'lax',
+        sameSite: 'lax',
         secure: isProd,
         httpOnly: true,
       },
